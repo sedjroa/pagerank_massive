@@ -1,0 +1,122 @@
+# Contre-exemple : même code avec spark.sql.adaptive.enabled=true (graphe synthétique, local[4])
+# AQE a regroupé les partitions du repartition() pendant la préparation -> le partitionnement est perdu,
+# 4 Exchange par itération au lieu de 1.
+
+== Physical Plan ==
+AdaptiveSparkPlan (21)
++- Project (20)
+   +- SortMergeJoin LeftOuter (19)
+      :- Sort (3)
+      :  +- Exchange (2)
+      :     +- Scan ExistingRDD (1)
+      +- Sort (18)
+         +- HashAggregate (17)
+            +- Exchange (16)
+               +- HashAggregate (15)
+                  +- Project (14)
+                     +- SortMergeJoin Inner (13)
+                        :- Sort (8)
+                        :  +- Exchange (7)
+                        :     +- Project (6)
+                        :        +- Filter (5)
+                        :           +- Scan ExistingRDD (4)
+                        +- Sort (12)
+                           +- Exchange (11)
+                              +- Filter (10)
+                                 +- Scan ExistingRDD (9)
+
+
+(1) Scan ExistingRDD
+Output [2]: [id#13, dangling#22]
+Arguments: [id#13, dangling#22], MapPartitionsRDD[37] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, UnknownPartitioning(0)
+
+(2) Exchange
+Input [2]: [id#13, dangling#22]
+Arguments: hashpartitioning(id#13, 16), ENSURE_REQUIREMENTS, [plan_id=927]
+
+(3) Sort
+Input [2]: [id#13, dangling#22]
+Arguments: [id#13 ASC NULLS FIRST], false, 0
+
+(4) Scan ExistingRDD
+Output [3]: [id#88, dangling#89, r#90]
+Arguments: [id#88, dangling#89, r#90], MapPartitionsRDD[76] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, UnknownPartitioning(0)
+
+(5) Filter
+Input [3]: [id#88, dangling#89, r#90]
+Condition : isnotnull(id#88)
+
+(6) Project
+Output [2]: [id#88, r#90]
+Input [3]: [id#88, dangling#89, r#90]
+
+(7) Exchange
+Input [2]: [id#88, r#90]
+Arguments: hashpartitioning(id#88, 16), ENSURE_REQUIREMENTS, [plan_id=915]
+
+(8) Sort
+Input [2]: [id#88, r#90]
+Arguments: [id#88 ASC NULLS FIRST], false, 0
+
+(9) Scan ExistingRDD
+Output [3]: [src#0, dst#1, w#10]
+Arguments: [src#0, dst#1, w#10], MapPartitionsRDD[16] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, UnknownPartitioning(0)
+
+(10) Filter
+Input [3]: [src#0, dst#1, w#10]
+Condition : isnotnull(dst#1)
+
+(11) Exchange
+Input [3]: [src#0, dst#1, w#10]
+Arguments: hashpartitioning(src#0, 16), ENSURE_REQUIREMENTS, [plan_id=916]
+
+(12) Sort
+Input [3]: [src#0, dst#1, w#10]
+Arguments: [src#0 ASC NULLS FIRST], false, 0
+
+(13) SortMergeJoin
+Left keys [1]: [id#88]
+Right keys [1]: [src#0]
+Join type: Inner
+Join condition: None
+
+(14) Project
+Output [3]: [r#90, dst#1, w#10]
+Input [5]: [id#88, r#90, src#0, dst#1, w#10]
+
+(15) HashAggregate
+Input [3]: [r#90, dst#1, w#10]
+Keys [1]: [dst#1]
+Functions [1]: [partial_sum((r#90 * w#10))]
+Aggregate Attributes [1]: [sum#92]
+Results [2]: [dst#1, sum#93]
+
+(16) Exchange
+Input [2]: [dst#1, sum#93]
+Arguments: hashpartitioning(dst#1, 16), ENSURE_REQUIREMENTS, [plan_id=923]
+
+(17) HashAggregate
+Input [2]: [dst#1, sum#93]
+Keys [1]: [dst#1]
+Functions [1]: [sum((r#90 * w#10))]
+Aggregate Attributes [1]: [sum((r#90 * w#10))#87]
+Results [2]: [dst#1, sum((r#90 * w#10))#87 AS c#80]
+
+(18) Sort
+Input [2]: [dst#1, c#80]
+Arguments: [dst#1 ASC NULLS FIRST], false, 0
+
+(19) SortMergeJoin
+Left keys [1]: [id#13]
+Right keys [1]: [dst#1]
+Join type: LeftOuter
+Join condition: None
+
+(20) Project
+Output [3]: [id#13, dangling#22, (1.5390629569093154E-7 + ((coalesce(c#80, 0.0) + 2.803608356472932E-8) * 0.85)) AS r#91]
+Input [4]: [id#13, dangling#22, dst#1, c#80]
+
+(21) AdaptiveSparkPlan
+Output [3]: [id#13, dangling#22, r#91]
+Arguments: isFinalPlan=false
+

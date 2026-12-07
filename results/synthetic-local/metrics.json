@@ -1,0 +1,463 @@
+{
+  "label": "synthetic-local4",
+  "N": 974619,
+  "links": 9895523,
+  "partitions": 16,
+  "executors_cores": 4,
+  "aqe": false,
+  "checkpoint": "local",
+  "prepare_seconds": 18.83,
+  "source": 67453,
+  "source_out_degree": 11,
+  "pr": {
+    "kind": "pr",
+    "iterations": [
+      2.967,
+      2.751,
+      2.816,
+      2.182,
+      2.175,
+      2.323,
+      2.166,
+      2.33,
+      2.119,
+      2.518,
+      2.198,
+      2.479,
+      2.486,
+      2.259,
+      2.794,
+      2.191,
+      2.168,
+      2.294,
+      2.295,
+      2.246
+    ],
+    "sums": [
+      1.000000000000656,
+      1.000000000000109,
+      1.0000000000000144,
+      1.000000000000085,
+      1.0000000000001388,
+      1.0000000000000582,
+      0.9999999999999672,
+      1.0000000000000877,
+      0.9999999999999791,
+      0.999999999999977,
+      0.999999999999925,
+      1.0000000000000904,
+      0.9999999999999715,
+      0.9999999999999251,
+      0.9999999999999127,
+      1.000000000000066,
+      0.9999999999999138,
+      0.9999999999999194,
+      1.0000000000000984,
+      1.0000000000001092,
+      1.0000000000001057
+    ],
+    "explain_formatted": "== Physical Plan ==\n* Project (14)\n+- * SortMergeJoin LeftOuter (13)\n   :- * Scan ExistingRDD (1)\n   +- * Sort (12)\n      +- * HashAggregate (11)\n         +- Exchange (10)\n            +- * HashAggregate (9)\n               +- * Project (8)\n                  +- * SortMergeJoin Inner (7)\n                     :- * Project (4)\n                     :  +- * Filter (3)\n                     :     +- * Scan ExistingRDD (2)\n                     +- * Filter (6)\n                        +- * Scan ExistingRDD (5)\n\n\n(1) Scan ExistingRDD [codegen id : 1]\nOutput [2]: [id#13, dangling#22]\nArguments: [id#13, dangling#22], MapPartitionsRDD[37] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(id#13, 16), [id#13 ASC NULLS FIRST]\n\n(2) Scan ExistingRDD [codegen id : 2]\nOutput [3]: [id#95, dangling#96, r#97]\nArguments: [id#95, dangling#96, r#97], MapPartitionsRDD[74] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(id#95, 16), [id#95 ASC NULLS FIRST]\n\n(3) Filter [codegen id : 2]\nInput [3]: [id#95, dangling#96, r#97]\nCondition : isnotnull(id#95)\n\n(4) Project [codegen id : 2]\nOutput [2]: [id#95, r#97]\nInput [3]: [id#95, dangling#96, r#97]\n\n(5) Scan ExistingRDD [codegen id : 3]\nOutput [3]: [src#0, dst#1, w#10]\nArguments: [src#0, dst#1, w#10], MapPartitionsRDD[16] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(src#0, 16), [src#0 ASC NULLS FIRST]\n\n(6) Filter [codegen id : 3]\nInput [3]: [src#0, dst#1, w#10]\nCondition : isnotnull(dst#1)\n\n(7) SortMergeJoin [codegen id : 4]\nLeft keys [1]: [id#95]\nRight keys [1]: [src#0]\nJoin type: Inner\nJoin condition: None\n\n(8) Project [codegen id : 4]\nOutput [3]: [r#97, dst#1, w#10]\nInput [5]: [id#95, r#97, src#0, dst#1, w#10]\n\n(9) HashAggregate [codegen id : 4]\nInput [3]: [r#97, dst#1, w#10]\nKeys [1]: [dst#1]\nFunctions [1]: [partial_sum((r#97 * w#10))]\nAggregate Attributes [1]: [sum#99]\nResults [2]: [dst#1, sum#100]\n\n(10) Exchange\nInput [2]: [dst#1, sum#100]\nArguments: hashpartitioning(dst#1, 16), ENSURE_REQUIREMENTS, [plan_id=573]\n\n(11) HashAggregate [codegen id : 5]\nInput [2]: [dst#1, sum#100]\nKeys [1]: [dst#1]\nFunctions [1]: [sum((r#97 * w#10))]\nAggregate Attributes [1]: [sum((r#97 * w#10))#94]\nResults [2]: [dst#1, sum((r#97 * w#10))#94 AS c#87]\n\n(12) Sort [codegen id : 5]\nInput [2]: [dst#1, c#87]\nArguments: [dst#1 ASC NULLS FIRST], false, 0\n\n(13) SortMergeJoin [codegen id : 6]\nLeft keys [1]: [id#13]\nRight keys [1]: [dst#1]\nJoin type: LeftOuter\nJoin condition: None\n\n(14) Project [codegen id : 6]\nOutput [3]: [id#13, dangling#22, (1.5390629569093154E-7 + ((coalesce(c#87, 0.0) + 2.8036083564728755E-8) * 0.85)) AS r#98]\nInput [4]: [id#13, dangling#22, dst#1, c#87]\n\n",
+    "explain_extended": "== Parsed Logical Plan ==\n'Project ['id, 'dangling, '`+`('`*`(1.0260419712728768E-6, 0.15000000000000002), '`*`('`+`('coalesce('c, 0.0), '`*`(1.0260419712728768E-6, 0.027324499727772376)), 0.85)) AS r#98]\n+- Join LeftOuter, (id#13 = dst#1)\n   :- LogicalRDD [id#13, dangling#22], false\n   +- Aggregate [dst#1], [dst#1, sum((r#97 * w#10)) AS c#87]\n      +- Join Inner, (id#95 = src#0)\n         :- LogicalRDD [id#95, dangling#96, r#97], false\n         +- LogicalRDD [src#0, dst#1, w#10], false\n\n== Analyzed Logical Plan ==\nid: int, dangling: boolean, r: double\nProject [id#13, dangling#22, ((1.0260419712728768E-6 * 0.15000000000000002) + ((coalesce(c#87, 0.0) + (1.0260419712728768E-6 * 0.027324499727772376)) * 0.85)) AS r#98]\n+- Join LeftOuter, (id#13 = dst#1)\n   :- LogicalRDD [id#13, dangling#22], false\n   +- Aggregate [dst#1], [dst#1, sum((r#97 * w#10)) AS c#87]\n      +- Join Inner, (id#95 = src#0)\n         :- LogicalRDD [id#95, dangling#96, r#97], false\n         +- LogicalRDD [src#0, dst#1, w#10], false\n\n== Optimized Logical Plan ==\nProject [id#13, dangling#22, (1.5390629569093154E-7 + ((coalesce(c#87, 0.0) + 2.8036083564728755E-8) * 0.85)) AS r#98]\n+- Join LeftOuter, (id#13 = dst#1)\n   :- LogicalRDD [id#13, dangling#22], false\n   +- Aggregate [dst#1], [dst#1, sum((r#97 * w#10)) AS c#87]\n      +- Project [r#97, dst#1, w#10]\n         +- Join Inner, (id#95 = src#0)\n            :- Project [id#95, r#97]\n            :  +- Filter isnotnull(id#95)\n            :     +- LogicalRDD [id#95, dangling#96, r#97], false\n            +- Filter isnotnull(dst#1)\n               +- LogicalRDD [src#0, dst#1, w#10], false\n\n== Physical Plan ==\n*(6) Project [id#13, dangling#22, (1.5390629569093154E-7 + ((coalesce(c#87, 0.0) + 2.8036083564728755E-8) * 0.85)) AS r#98]\n+- *(6) SortMergeJoin [id#13], [dst#1], LeftOuter\n   :- *(1) Scan ExistingRDD[id#13,dangling#22]\n   +- *(5) Sort [dst#1 ASC NULLS FIRST], false, 0\n      +- *(5) HashAggregate(keys=[dst#1], functions=[sum((r#97 * w#10))], output=[dst#1, c#87])\n         +- Exchange hashpartitioning(dst#1, 16), ENSURE_REQUIREMENTS, [plan_id=573]\n            +- *(4) HashAggregate(keys=[dst#1], functions=[partial_sum((r#97 * w#10))], output=[dst#1, sum#100])\n               +- *(4) Project [r#97, dst#1, w#10]\n                  +- *(4) SortMergeJoin [id#95], [src#0], Inner\n                     :- *(2) Project [id#95, r#97]\n                     :  +- *(2) Filter isnotnull(id#95)\n                     :     +- *(2) Scan ExistingRDD[id#95,dangling#96,r#97]\n                     +- *(3) Filter isnotnull(dst#1)\n                        +- *(3) Scan ExistingRDD[src#0,dst#1,w#10]\n",
+    "exchanges_in_iteration": 1
+  },
+  "top20_pr": [
+    {
+      "id": 67453,
+      "r": 0.021375911014071748,
+      "title": "Nantes"
+    },
+    {
+      "id": 23453946,
+      "r": 0.01473623193506226,
+      "title": "Page_23453946"
+    },
+    {
+      "id": 3280064,
+      "r": 0.009064630605427617,
+      "title": "Page_3280064"
+    },
+    {
+      "id": 30568782,
+      "r": 0.00716521340955812,
+      "title": "Page_30568782"
+    },
+    {
+      "id": 2429118,
+      "r": 0.0071039348539404445,
+      "title": "Page_2429118"
+    },
+    {
+      "id": 16340090,
+      "r": 0.006358363938491676,
+      "title": "Page_16340090"
+    },
+    {
+      "id": 23190064,
+      "r": 0.004978339815815069,
+      "title": "Page_23190064"
+    },
+    {
+      "id": 44755257,
+      "r": 0.004373255167204298,
+      "title": "Page_44755257"
+    },
+    {
+      "id": 22806020,
+      "r": 0.0036720369696450917,
+      "title": "Page_22806020"
+    },
+    {
+      "id": 45220083,
+      "r": 0.0033363453831825327,
+      "title": "Page_45220083"
+    },
+    {
+      "id": 37195825,
+      "r": 0.0028645208803792168,
+      "title": "Page_37195825"
+    },
+    {
+      "id": 5569448,
+      "r": 0.0028149287896474923,
+      "title": "Page_5569448"
+    },
+    {
+      "id": 57181781,
+      "r": 0.0025301961834159046,
+      "title": "Page_57181781"
+    },
+    {
+      "id": 16682079,
+      "r": 0.0024665120413192624,
+      "title": "Page_16682079"
+    },
+    {
+      "id": 43927109,
+      "r": 0.0023989198452696522,
+      "title": "Page_43927109"
+    },
+    {
+      "id": 47261491,
+      "r": 0.002375657326713821,
+      "title": "Page_47261491"
+    },
+    {
+      "id": 17333734,
+      "r": 0.0023744635328712634,
+      "title": "Page_17333734"
+    },
+    {
+      "id": 19865829,
+      "r": 0.0022656011759452635,
+      "title": "Page_19865829"
+    },
+    {
+      "id": 28576119,
+      "r": 0.00213854378205005,
+      "title": "Page_28576119"
+    },
+    {
+      "id": 29644412,
+      "r": 0.002121457576000882,
+      "title": "Page_29644412"
+    }
+  ],
+  "ppr": {
+    "kind": "ppr",
+    "iterations": [
+      2.605,
+      2.248,
+      2.464,
+      2.597,
+      2.042,
+      2.662,
+      2.888,
+      2.187,
+      2.582,
+      2.861,
+      2.099,
+      2.337,
+      2.293,
+      2.428,
+      2.984,
+      2.285,
+      2.185,
+      2.541,
+      2.737,
+      2.332
+    ],
+    "sums": [
+      1.0,
+      1.0,
+      1.0,
+      0.9999999999999998,
+      1.0000000000000004,
+      0.999999999999997,
+      1.0000000000000024,
+      1.000000000000002,
+      1.0000000000000004,
+      0.9999999999999982,
+      1.0000000000000004,
+      0.9999999999999978,
+      1.0000000000000024,
+      0.9999999999999999,
+      0.9999999999999961,
+      0.9999999999999971,
+      1.0000000000000016,
+      1.000000000000006,
+      0.999999999999998,
+      1.0000000000000009,
+      1.000000000000001
+    ],
+    "explain_formatted": "== Physical Plan ==\n* Project (14)\n+- * SortMergeJoin LeftOuter (13)\n   :- * Scan ExistingRDD (1)\n   +- * Sort (12)\n      +- * HashAggregate (11)\n         +- Exchange (10)\n            +- * HashAggregate (9)\n               +- * Project (8)\n                  +- * SortMergeJoin Inner (7)\n                     :- * Project (4)\n                     :  +- * Filter (3)\n                     :     +- * Scan ExistingRDD (2)\n                     +- * Filter (6)\n                        +- * Scan ExistingRDD (5)\n\n\n(1) Scan ExistingRDD [codegen id : 1]\nOutput [2]: [id#13, dangling#22]\nArguments: [id#13, dangling#22], MapPartitionsRDD[37] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(id#13, 16), [id#13 ASC NULLS FIRST]\n\n(2) Scan ExistingRDD [codegen id : 2]\nOutput [3]: [id#670, dangling#671, r#672]\nArguments: [id#670, dangling#671, r#672], MapPartitionsRDD[445] at localCheckpoint at <unknown>:0, ExistingRDD, hashpartitioning(id#670, 16), [id#670 ASC NULLS FIRST]\n\n(3) Filter [codegen id : 2]\nInput [3]: [id#670, dangling#671, r#672]\nCondition : isnotnull(id#670)\n\n(4) Project [codegen id : 2]\nOutput [2]: [id#670, r#672]\nInput [3]: [id#670, dangling#671, r#672]\n\n(5) Scan ExistingRDD [codegen id : 3]\nOutput [3]: [src#0, dst#1, w#10]\nArguments: [src#0, dst#1, w#10], MapPartitionsRDD[16] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(src#0, 16), [src#0 ASC NULLS FIRST]\n\n(6) Filter [codegen id : 3]\nInput [3]: [src#0, dst#1, w#10]\nCondition : isnotnull(dst#1)\n\n(7) SortMergeJoin [codegen id : 4]\nLeft keys [1]: [id#670]\nRight keys [1]: [src#0]\nJoin type: Inner\nJoin condition: None\n\n(8) Project [codegen id : 4]\nOutput [3]: [r#672, dst#1, w#10]\nInput [5]: [id#670, r#672, src#0, dst#1, w#10]\n\n(9) HashAggregate [codegen id : 4]\nInput [3]: [r#672, dst#1, w#10]\nKeys [1]: [dst#1]\nFunctions [1]: [partial_sum((r#672 * w#10))]\nAggregate Attributes [1]: [sum#674]\nResults [2]: [dst#1, sum#675]\n\n(10) Exchange\nInput [2]: [dst#1, sum#675]\nArguments: hashpartitioning(dst#1, 16), ENSURE_REQUIREMENTS, [plan_id=3219]\n\n(11) HashAggregate [codegen id : 5]\nInput [2]: [dst#1, sum#675]\nKeys [1]: [dst#1]\nFunctions [1]: [sum((r#672 * w#10))]\nAggregate Attributes [1]: [sum((r#672 * w#10))#669]\nResults [2]: [dst#1, sum((r#672 * w#10))#669 AS c#662]\n\n(12) Sort [codegen id : 5]\nInput [2]: [dst#1, c#662]\nArguments: [dst#1 ASC NULLS FIRST], false, 0\n\n(13) SortMergeJoin [codegen id : 6]\nLeft keys [1]: [id#13]\nRight keys [1]: [dst#1]\nJoin type: LeftOuter\nJoin condition: None\n\n(14) Project [codegen id : 6]\nOutput [3]: [id#13, dangling#22, (CASE WHEN (id#13 = 67453) THEN 0.15000000000000002 ELSE 0.0 END + ((coalesce(c#662, 0.0) + CASE WHEN (id#13 = 67453) THEN 0.07727272727272727 ELSE 0.0 END) * 0.85)) AS r#673]\nInput [4]: [id#13, dangling#22, dst#1, c#662]\n\n",
+    "explain_extended": "== Parsed Logical Plan ==\n'Project ['id, 'dangling, '`+`('`*`(CASE WHEN '`=`('id, 67453) THEN 1.0 ELSE 0.0 END, 0.15000000000000002), '`*`('`+`('coalesce('c, 0.0), '`*`(CASE WHEN '`=`('id, 67453) THEN 1.0 ELSE 0.0 END, 0.07727272727272727)), 0.85)) AS r#673]\n+- Join LeftOuter, (id#13 = dst#1)\n   :- LogicalRDD [id#13, dangling#22], false\n   +- Aggregate [dst#1], [dst#1, sum((r#672 * w#10)) AS c#662]\n      +- Join Inner, (id#670 = src#0)\n         :- LogicalRDD [id#670, dangling#671, r#672], false\n         +- LogicalRDD [src#0, dst#1, w#10], false\n\n== Analyzed Logical Plan ==\nid: int, dangling: boolean, r: double\nProject [id#13, dangling#22, ((CASE WHEN (id#13 = 67453) THEN 1.0 ELSE 0.0 END * 0.15000000000000002) + ((coalesce(c#662, 0.0) + (CASE WHEN (id#13 = 67453) THEN 1.0 ELSE 0.0 END * 0.07727272727272727)) * 0.85)) AS r#673]\n+- Join LeftOuter, (id#13 = dst#1)\n   :- LogicalRDD [id#13, dangling#22], false\n   +- Aggregate [dst#1], [dst#1, sum((r#672 * w#10)) AS c#662]\n      +- Join Inner, (id#670 = src#0)\n         :- LogicalRDD [id#670, dangling#671, r#672], false\n         +- LogicalRDD [src#0, dst#1, w#10], false\n\n== Optimized Logical Plan ==\nProject [id#13, dangling#22, (CASE WHEN (id#13 = 67453) THEN 0.15000000000000002 ELSE 0.0 END + ((coalesce(c#662, 0.0) + CASE WHEN (id#13 = 67453) THEN 0.07727272727272727 ELSE 0.0 END) * 0.85)) AS r#673]\n+- Join LeftOuter, (id#13 = dst#1)\n   :- LogicalRDD [id#13, dangling#22], false\n   +- Aggregate [dst#1], [dst#1, sum((r#672 * w#10)) AS c#662]\n      +- Project [r#672, dst#1, w#10]\n         +- Join Inner, (id#670 = src#0)\n            :- Project [id#670, r#672]\n            :  +- Filter isnotnull(id#670)\n            :     +- LogicalRDD [id#670, dangling#671, r#672], false\n            +- Filter isnotnull(dst#1)\n               +- LogicalRDD [src#0, dst#1, w#10], false\n\n== Physical Plan ==\n*(6) Project [id#13, dangling#22, (CASE WHEN (id#13 = 67453) THEN 0.15000000000000002 ELSE 0.0 END + ((coalesce(c#662, 0.0) + CASE WHEN (id#13 = 67453) THEN 0.07727272727272727 ELSE 0.0 END) * 0.85)) AS r#673]\n+- *(6) SortMergeJoin [id#13], [dst#1], LeftOuter\n   :- *(1) Scan ExistingRDD[id#13,dangling#22]\n   +- *(5) Sort [dst#1 ASC NULLS FIRST], false, 0\n      +- *(5) HashAggregate(keys=[dst#1], functions=[sum((r#672 * w#10))], output=[dst#1, c#662])\n         +- Exchange hashpartitioning(dst#1, 16), ENSURE_REQUIREMENTS, [plan_id=3219]\n            +- *(4) HashAggregate(keys=[dst#1], functions=[partial_sum((r#672 * w#10))], output=[dst#1, sum#675])\n               +- *(4) Project [r#672, dst#1, w#10]\n                  +- *(4) SortMergeJoin [id#670], [src#0], Inner\n                     :- *(2) Project [id#670, r#672]\n                     :  +- *(2) Filter isnotnull(id#670)\n                     :     +- *(2) Scan ExistingRDD[id#670,dangling#671,r#672]\n                     +- *(3) Filter isnotnull(dst#1)\n                        +- *(3) Scan ExistingRDD[src#0,dst#1,w#10]\n",
+    "exchanges_in_iteration": 1
+  },
+  "top20_ppr": [
+    {
+      "id": 67453,
+      "r": 0.18746121166619162,
+      "title": "Nantes"
+    },
+    {
+      "id": 16340090,
+      "r": 0.018156363136792735,
+      "title": "Page_16340090"
+    },
+    {
+      "id": 59350042,
+      "r": 0.014767753193747235,
+      "title": "Page_59350042"
+    },
+    {
+      "id": 55193813,
+      "r": 0.014546823550729386,
+      "title": "Page_55193813"
+    },
+    {
+      "id": 25583335,
+      "r": 0.014498349766833962,
+      "title": "Page_25583335"
+    },
+    {
+      "id": 35553629,
+      "r": 0.014488126123692085,
+      "title": "Page_35553629"
+    },
+    {
+      "id": 34333752,
+      "r": 0.014487231481501552,
+      "title": "Page_34333752"
+    },
+    {
+      "id": 1366981,
+      "r": 0.014486288225717075,
+      "title": "Page_1366981"
+    },
+    {
+      "id": 394796,
+      "r": 0.014486083466376096,
+      "title": "Page_394796"
+    },
+    {
+      "id": 34323899,
+      "r": 0.014485833614669968,
+      "title": "Page_34323899"
+    },
+    {
+      "id": 23515534,
+      "r": 0.014485643493034463,
+      "title": "Page_23515534"
+    },
+    {
+      "id": 18018079,
+      "r": 0.014485639737743932,
+      "title": "Page_18018079"
+    },
+    {
+      "id": 23453946,
+      "r": 0.012108722861203769,
+      "title": "Page_23453946"
+    },
+    {
+      "id": 3280064,
+      "r": 0.006139163387580107,
+      "title": "Page_3280064"
+    },
+    {
+      "id": 30568782,
+      "r": 0.006085259478470284,
+      "title": "Page_30568782"
+    },
+    {
+      "id": 2429118,
+      "r": 0.005246302277499951,
+      "title": "Page_2429118"
+    },
+    {
+      "id": 22806020,
+      "r": 0.003303722012694012,
+      "title": "Page_22806020"
+    },
+    {
+      "id": 23190064,
+      "r": 0.0032961319194027604,
+      "title": "Page_23190064"
+    },
+    {
+      "id": 21610836,
+      "r": 0.00327154153544808,
+      "title": "Page_21610836"
+    },
+    {
+      "id": 44755257,
+      "r": 0.002737961324449718,
+      "title": "Page_44755257"
+    }
+  ],
+  "ratio_threshold": 0.011590909090909091,
+  "ratio_kept_pages": 13,
+  "ratio_kept_ppr_mass": 0.3629440703182339,
+  "top20_ratio": [
+    {
+      "id": 67453,
+      "ppr": 0.18746121166619162,
+      "pr": 0.021375911014071748,
+      "ratio": 8.769741394543887,
+      "title": "Nantes"
+    },
+    {
+      "id": 18018079,
+      "ppr": 0.014485639737743932,
+      "pr": 0.0016520147699189628,
+      "ratio": 8.768468661121295,
+      "title": "Page_18018079"
+    },
+    {
+      "id": 23515534,
+      "ppr": 0.014485643493034463,
+      "pr": 0.0016520672013277764,
+      "ratio": 8.768192650633258,
+      "title": "Page_23515534"
+    },
+    {
+      "id": 34323899,
+      "ppr": 0.014485833614669968,
+      "pr": 0.0016529738165872274,
+      "ratio": 8.763498531741897,
+      "title": "Page_34323899"
+    },
+    {
+      "id": 394796,
+      "ppr": 0.014486083466376096,
+      "pr": 0.001653440243015869,
+      "ratio": 8.761177507058575,
+      "title": "Page_394796"
+    },
+    {
+      "id": 1366981,
+      "ppr": 0.014486288225717075,
+      "pr": 0.0016535976296885777,
+      "ratio": 8.760467459333066,
+      "title": "Page_1366981"
+    },
+    {
+      "id": 34333752,
+      "ppr": 0.014487231481501552,
+      "pr": 0.001654265501043175,
+      "ratio": 8.757500819769223,
+      "title": "Page_34333752"
+    },
+    {
+      "id": 35553629,
+      "ppr": 0.014488126123692085,
+      "pr": 0.001657876274615793,
+      "ratio": 8.73896704206691,
+      "title": "Page_35553629"
+    },
+    {
+      "id": 25583335,
+      "ppr": 0.014498349766833962,
+      "pr": 0.0016776759372201912,
+      "ratio": 8.641925085280093,
+      "title": "Page_25583335"
+    },
+    {
+      "id": 55193813,
+      "ppr": 0.014546823550729386,
+      "pr": 0.0017481858458636183,
+      "ratio": 8.321096744461476,
+      "title": "Page_55193813"
+    },
+    {
+      "id": 59350042,
+      "ppr": 0.014767753193747235,
+      "pr": 0.0019433324099387107,
+      "ratio": 7.599190502983987,
+      "title": "Page_59350042"
+    },
+    {
+      "id": 16340090,
+      "ppr": 0.018156363136792735,
+      "pr": 0.006358363938491676,
+      "ratio": 2.855508635936899,
+      "title": "Page_16340090"
+    },
+    {
+      "id": 23453946,
+      "ppr": 0.012108722861203769,
+      "pr": 0.01473623193506226,
+      "ratio": 0.8216973589017151,
+      "title": "Page_23453946"
+    }
+  ],
+  "top20_ratio_sensitivity": {
+    "no_threshold": [
+      "Nantes",
+      "Page_18018079",
+      "Page_23515534",
+      "Page_34323899",
+      "Page_394796",
+      "Page_1366981",
+      "Page_34333752",
+      "Page_7357103",
+      "Page_14385820",
+      "Page_15823463",
+      "Page_7553711",
+      "Page_47158220",
+      "Page_47086810",
+      "Page_47508424",
+      "Page_10654453",
+      "Page_42007841",
+      "Page_35553629",
+      "Page_41920164",
+      "Page_50976495",
+      "Page_31043782"
+    ],
+    "tau/10": [
+      "Nantes",
+      "Page_18018079",
+      "Page_23515534",
+      "Page_34323899",
+      "Page_394796",
+      "Page_1366981",
+      "Page_34333752",
+      "Page_7357103",
+      "Page_14385820",
+      "Page_15823463",
+      "Page_7553711",
+      "Page_35553629",
+      "Page_24042000",
+      "Page_25583335",
+      "Page_57203437",
+      "Page_26305361",
+      "Page_55193813",
+      "Page_7192668",
+      "Page_1269166",
+      "Page_20068225"
+    ],
+    "tau*10": [
+      "Nantes"
+    ]
+  }
+}

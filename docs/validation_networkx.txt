@@ -1,0 +1,8 @@
+Comparaison avec networkx.pagerank :
+  jouet (dangling)             pr   N=    6  |20 it - numpy|=5.6e-17  |100 it - networkx|=6.8e-15  top10 identique=True  Exchange/itération=1
+  jouet (dangling)             ppr  N=    6  |20 it - numpy|=0.0e+00  |100 it - networkx|=1.1e-14  top10 identique=True  Exchange/itération=1
+  aléatoire G(300, 0.02)       pr   N=  300  |20 it - numpy|=3.5e-18  |100 it - networkx|=1.6e-14  top10 identique=True  Exchange/itération=1
+  aléatoire G(300, 0.02)       ppr  N=  300  |20 it - numpy|=3.5e-18  |100 it - networkx|=9.3e-15  top10 identique=True  Exchange/itération=1
+  sans échelle (2000 pages)    pr   N= 2000  |20 it - numpy|=7.5e-16  |100 it - networkx|=3.2e-13  top10 identique=True  Exchange/itération=1
+  sans échelle (2000 pages)    ppr  N= 2000  |20 it - numpy|=1.7e-16  |100 it - networkx|=2.5e-12  top10 identique=True  Exchange/itération=1
+OK : tous les tests passent.

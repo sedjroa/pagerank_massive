@@ -1,0 +1,47 @@
+== Parsed Logical Plan ==
+'Project ['id, 'dangling, '`+`('`*`(1.0260419712728768E-6, 0.15000000000000002), '`*`('`+`('coalesce('c, 0.0), '`*`(1.0260419712728768E-6, 0.027324499727772376)), 0.85)) AS r#98]
++- Join LeftOuter, (id#13 = dst#1)
+   :- LogicalRDD [id#13, dangling#22], false
+   +- Aggregate [dst#1], [dst#1, sum((r#97 * w#10)) AS c#87]
+      +- Join Inner, (id#95 = src#0)
+         :- LogicalRDD [id#95, dangling#96, r#97], false
+         +- LogicalRDD [src#0, dst#1, w#10], false
+
+== Analyzed Logical Plan ==
+id: int, dangling: boolean, r: double
+Project [id#13, dangling#22, ((1.0260419712728768E-6 * 0.15000000000000002) + ((coalesce(c#87, 0.0) + (1.0260419712728768E-6 * 0.027324499727772376)) * 0.85)) AS r#98]
++- Join LeftOuter, (id#13 = dst#1)
+   :- LogicalRDD [id#13, dangling#22], false
+   +- Aggregate [dst#1], [dst#1, sum((r#97 * w#10)) AS c#87]
+      +- Join Inner, (id#95 = src#0)
+         :- LogicalRDD [id#95, dangling#96, r#97], false
+         +- LogicalRDD [src#0, dst#1, w#10], false
+
+== Optimized Logical Plan ==
+Project [id#13, dangling#22, (1.5390629569093154E-7 + ((coalesce(c#87, 0.0) + 2.8036083564728755E-8) * 0.85)) AS r#98]
++- Join LeftOuter, (id#13 = dst#1)
+   :- LogicalRDD [id#13, dangling#22], false
+   +- Aggregate [dst#1], [dst#1, sum((r#97 * w#10)) AS c#87]
+      +- Project [r#97, dst#1, w#10]
+         +- Join Inner, (id#95 = src#0)
+            :- Project [id#95, r#97]
+            :  +- Filter isnotnull(id#95)
+            :     +- LogicalRDD [id#95, dangling#96, r#97], false
+            +- Filter isnotnull(dst#1)
+               +- LogicalRDD [src#0, dst#1, w#10], false
+
+== Physical Plan ==
+*(6) Project [id#13, dangling#22, (1.5390629569093154E-7 + ((coalesce(c#87, 0.0) + 2.8036083564728755E-8) * 0.85)) AS r#98]
++- *(6) SortMergeJoin [id#13], [dst#1], LeftOuter
+   :- *(1) Scan ExistingRDD[id#13,dangling#22]
+   +- *(5) Sort [dst#1 ASC NULLS FIRST], false, 0
+      +- *(5) HashAggregate(keys=[dst#1], functions=[sum((r#97 * w#10))], output=[dst#1, c#87])
+         +- Exchange hashpartitioning(dst#1, 16), ENSURE_REQUIREMENTS, [plan_id=573]
+            +- *(4) HashAggregate(keys=[dst#1], functions=[partial_sum((r#97 * w#10))], output=[dst#1, sum#100])
+               +- *(4) Project [r#97, dst#1, w#10]
+                  +- *(4) SortMergeJoin [id#95], [src#0], Inner
+                     :- *(2) Project [id#95, r#97]
+                     :  +- *(2) Filter isnotnull(id#95)
+                     :     +- *(2) Scan ExistingRDD[id#95,dangling#96,r#97]
+                     +- *(3) Filter isnotnull(dst#1)
+                        +- *(3) Scan ExistingRDD[src#0,dst#1,w#10]

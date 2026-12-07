@@ -1,0 +1,83 @@
+== Physical Plan ==
+* Project (14)
++- * SortMergeJoin LeftOuter (13)
+   :- * Scan ExistingRDD (1)
+   +- * Sort (12)
+      +- * HashAggregate (11)
+         +- Exchange (10)
+            +- * HashAggregate (9)
+               +- * Project (8)
+                  +- * SortMergeJoin Inner (7)
+                     :- * Project (4)
+                     :  +- * Filter (3)
+                     :     +- * Scan ExistingRDD (2)
+                     +- * Filter (6)
+                        +- * Scan ExistingRDD (5)
+
+
+(1) Scan ExistingRDD [codegen id : 1]
+Output [2]: [id#13, dangling#22]
+Arguments: [id#13, dangling#22], MapPartitionsRDD[37] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(id#13, 16), [id#13 ASC NULLS FIRST]
+
+(2) Scan ExistingRDD [codegen id : 2]
+Output [3]: [id#95, dangling#96, r#97]
+Arguments: [id#95, dangling#96, r#97], MapPartitionsRDD[74] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(id#95, 16), [id#95 ASC NULLS FIRST]
+
+(3) Filter [codegen id : 2]
+Input [3]: [id#95, dangling#96, r#97]
+Condition : isnotnull(id#95)
+
+(4) Project [codegen id : 2]
+Output [2]: [id#95, r#97]
+Input [3]: [id#95, dangling#96, r#97]
+
+(5) Scan ExistingRDD [codegen id : 3]
+Output [3]: [src#0, dst#1, w#10]
+Arguments: [src#0, dst#1, w#10], MapPartitionsRDD[16] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(src#0, 16), [src#0 ASC NULLS FIRST]
+
+(6) Filter [codegen id : 3]
+Input [3]: [src#0, dst#1, w#10]
+Condition : isnotnull(dst#1)
+
+(7) SortMergeJoin [codegen id : 4]
+Left keys [1]: [id#95]
+Right keys [1]: [src#0]
+Join type: Inner
+Join condition: None
+
+(8) Project [codegen id : 4]
+Output [3]: [r#97, dst#1, w#10]
+Input [5]: [id#95, r#97, src#0, dst#1, w#10]
+
+(9) HashAggregate [codegen id : 4]
+Input [3]: [r#97, dst#1, w#10]
+Keys [1]: [dst#1]
+Functions [1]: [partial_sum((r#97 * w#10))]
+Aggregate Attributes [1]: [sum#99]
+Results [2]: [dst#1, sum#100]
+
+(10) Exchange
+Input [2]: [dst#1, sum#100]
+Arguments: hashpartitioning(dst#1, 16), ENSURE_REQUIREMENTS, [plan_id=573]
+
+(11) HashAggregate [codegen id : 5]
+Input [2]: [dst#1, sum#100]
+Keys [1]: [dst#1]
+Functions [1]: [sum((r#97 * w#10))]
+Aggregate Attributes [1]: [sum((r#97 * w#10))#94]
+Results [2]: [dst#1, sum((r#97 * w#10))#94 AS c#87]
+
+(12) Sort [codegen id : 5]
+Input [2]: [dst#1, c#87]
+Arguments: [dst#1 ASC NULLS FIRST], false, 0
+
+(13) SortMergeJoin [codegen id : 6]
+Left keys [1]: [id#13]
+Right keys [1]: [dst#1]
+Join type: LeftOuter
+Join condition: None
+
+(14) Project [codegen id : 6]
+Output [3]: [id#13, dangling#22, (1.5390629569093154E-7 + ((coalesce(c#87, 0.0) + 2.8036083564728755E-8) * 0.85)) AS r#98]
+Input [4]: [id#13, dangling#22, dst#1, c#87]
+
